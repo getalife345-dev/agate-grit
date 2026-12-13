@@ -4,11 +4,12 @@
  */
 
 // ==========================================
-// 1. TUMBLER BARREL CONFIGURATION
+// 1. TUMBLER BARREL CONFIGURATION (ALL 5)
 // ==========================================
 const TUMBLER_UNITS = [
   { id: 'Gritty Titty', name: 'Gritty Titty' },
   { id: 'Sludge Slut', name: 'Sludge Slut' },
+  { id: 'The Grit-toris', name: 'The Grit-toris' },
   { id: 'The DP (DP1)', name: 'The DP — Barrel 1 (DP1)' },
   { id: 'The DP (DP2)', name: 'The DP — Barrel 2 (DP2)' }
 ];
@@ -17,6 +18,7 @@ const TUMBLER_UNITS = [
 const BARREL_HASH_MAP = {
   'gritty-titty': 'Gritty Titty',
   'sludge-slut': 'Sludge Slut',
+  'the-grit-toris': 'The Grit-toris',
   'dp1': 'The DP (DP1)',
   'dp2': 'The DP (DP2)'
 };
@@ -177,7 +179,6 @@ function compressImageFile(file, maxWidth = 1000, quality = 0.78) {
 async function migrateAndSeedTumblers() {
   const existing = await dbGetAll('tumblerLogs');
 
-  // Automatic migration if user had "Old" or "New" from v1
   for (const log of existing) {
     if (log.unit === 'Old') {
       log.unit = 'Gritty Titty';
@@ -188,7 +189,6 @@ async function migrateAndSeedTumblers() {
     }
   }
 
-  // Seed initial barrels if database is completely empty
   if (existing.length === 0) {
     await dbPut('tumblerLogs', {
       id: 'seed-sludge-1',
@@ -233,6 +233,9 @@ function switchView(targetId) {
   document.querySelectorAll('.view').forEach((v) => {
     v.classList.toggle('active', v.id === targetId);
   });
+  if (targetId === 'view-ice') {
+    loadWeeklyIceWatch(false);
+  }
   window.scrollTo(0, 0);
 }
 
@@ -268,17 +271,16 @@ async function renderTumblersAndTimeline() {
   const logs = await dbGetAll('tumblerLogs');
   logs.sort((a, b) => b.createdAt - a.createdAt);
 
-  // 1. Render Active Barrel Cards on Page 1
   const cardsContainer = document.getElementById('tumbler-cards-container');
   cardsContainer.innerHTML = '';
 
-  // Show a back button when viewing a single barrel from an NFC tag
   if (focusedBarrelId) {
     const backBtn = document.createElement('button');
     backBtn.className = 'btn-secondary';
     backBtn.type = 'button';
     backBtn.textContent = '← Show All Active Barrels';
     backBtn.style.gridColumn = '1 / -1';
+    backBtn.style.marginTop = '0';
     backBtn.addEventListener('click', clearBarrelFocus);
     cardsContainer.appendChild(backBtn);
   }
@@ -328,12 +330,10 @@ async function renderTumblersAndTimeline() {
     cardsContainer.appendChild(card);
   });
 
-  // Attach Stage Update Listeners
   document.querySelectorAll('.btn-quick-update').forEach((btn) => {
     btn.addEventListener('click', () => openLogForm(btn.getAttribute('data-unit')));
   });
 
-  // Attach Stage 4 Celebration Listeners
   document.querySelectorAll('.btn-finish-stage4').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const unitId = btn.getAttribute('data-unit');
@@ -341,7 +341,6 @@ async function renderTumblersAndTimeline() {
     });
   });
 
-  // 2. Render Visual Timeline on Page 2
   renderTimelineFeed(logs);
 }
 
@@ -599,7 +598,73 @@ function renderFieldGuide(activeFilter = 'all') {
 }
 
 // ==========================================
-// 9. APP INITIALIZATION & EVENT LISTENERS
+// 9. WEEKLY GREAT LAKES ICE WATCH
+// ==========================================
+const ICE_REFRESH_KEY = 'agateGritIceLastCheck';
+const ICE_NOTES_KEY = 'agateGritIceNotes';
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function loadWeeklyIceWatch(forceRefresh = false) {
+  const now = Date.now();
+  let lastCheck = Number(localStorage.getItem(ICE_REFRESH_KEY) || 0);
+
+  if (forceRefresh || !lastCheck || (now - lastCheck) >= ONE_WEEK_MS) {
+    lastCheck = now;
+    localStorage.setItem(ICE_REFRESH_KEY, String(lastCheck));
+  }
+
+  const lastDate = new Date(lastCheck);
+  const nextDate = new Date(lastCheck + ONE_WEEK_MS);
+  const fmt = { month: 'short', day: 'numeric' };
+
+  document.getElementById('ice-last-checked').textContent = lastDate.toLocaleDateString(undefined, fmt);
+  document.getElementById('ice-next-check').textContent = nextDate.toLocaleDateString(undefined, fmt);
+
+  const img = document.getElementById('ice-map-img');
+  const fallback = document.getElementById('ice-map-fallback');
+
+  img.classList.remove('hidden');
+  fallback.classList.add('hidden');
+
+  img.onerror = () => {
+    img.classList.add('hidden');
+    fallback.classList.remove('hidden');
+  };
+
+  // Refreshes automatically once every 7 days (or right away when Refresh Map is tapped)
+  img.src = `https://coastwatch.glerl.noaa.gov/glsea/cur/glsea_cur.png?v=${lastCheck}`;
+}
+
+function renderIceNotes() {
+  const list = document.getElementById('ice-notes-list');
+  const saved = JSON.parse(localStorage.getItem(ICE_NOTES_KEY) || '[]');
+  list.innerHTML = '';
+
+  if (saved.length === 0) {
+    list.innerHTML = '<p class="helper-text">No shoreline ice notes saved yet.</p>';
+    return;
+  }
+
+  saved.forEach((entry) => {
+    const row = document.createElement('div');
+    row.className = 'ref-item';
+    row.style.marginBottom = '8px';
+    row.innerHTML = `
+      <span class="ref-label">${entry.date}</span>
+      <p>${entry.text}</p>
+      <button class="btn-delete" type="button" style="margin-top: 8px;">Delete</button>
+    `;
+    row.querySelector('.btn-delete').addEventListener('click', () => {
+      const updated = saved.filter((n) => n.id !== entry.id);
+      localStorage.setItem(ICE_NOTES_KEY, JSON.stringify(updated));
+      renderIceNotes();
+    });
+    list.appendChild(row);
+  });
+}
+
+// ==========================================
+// 10. APP INITIALIZATION & EVENT LISTENERS
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
   if ('serviceWorker' in navigator) {
@@ -617,7 +682,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await migrateAndSeedTumblers();
 
-  // Check if the app was opened from an NFC barrel link
   const initialBarrel = getBarrelIdFromHash();
   if (initialBarrel) {
     focusedBarrelId = initialBarrel;
@@ -627,11 +691,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   await renderTumblersAndTimeline();
   renderFieldGuide('all');
   await renderScannerQueue();
+  renderIceNotes();
 
-  // Switch barrels if another NFC tag is tapped while the app is already open
   window.addEventListener('hashchange', applyBarrelHash);
 
-  // Bottom Navigation Switching (fixed to match .dock-btn in index.html)
+  // Bottom Navigation Switching
   document.querySelectorAll('.dock-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-target');
@@ -642,6 +706,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
+  // Ice Watch Refresh & Notes
+  document.getElementById('btn-refresh-ice').addEventListener('click', () => {
+    loadWeeklyIceWatch(true);
+  });
+
+  document.getElementById('btn-save-ice-note').addEventListener('click', () => {
+    const input = document.getElementById('ice-note-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const saved = JSON.parse(localStorage.getItem(ICE_NOTES_KEY) || '[]');
+    saved.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+      text
+    });
+    localStorage.setItem(ICE_NOTES_KEY, JSON.stringify(saved));
+    input.value = '';
+    renderIceNotes();
+  });
+
   // Tumbler Log Form Open / Close
   document.getElementById('btn-open-log-form').addEventListener('click', () => {
     openLogForm(focusedBarrelId || 'Gritty Titty');
@@ -650,7 +734,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('form-tumbler-log').classList.add('hidden');
   });
 
-  // Handle BOTH Upload Photo and Take Photo inputs for Tumbler Log
+  // Photo Inputs for Tumbler Log
   async function handleLogPhotoSelect(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -687,7 +771,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await renderTumblersAndTimeline();
   });
 
-  // Timeline Barrel Filters (fixed to match .chip in index.html)
+  // Timeline Barrel Filters
   document.querySelectorAll('#timeline-filters .chip').forEach((pill) => {
     pill.addEventListener('click', async () => {
       document.querySelectorAll('#timeline-filters .chip').forEach((p) => p.classList.remove('active'));
@@ -705,7 +789,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (celebrationAnimId) cancelAnimationFrame(celebrationAnimId);
   });
 
-  // Field Guide Filter Pills (fixed to match .chip in index.html)
+  // Field Guide Filter Pills
   document.querySelectorAll('#guide-filters .chip').forEach((pill) => {
     pill.addEventListener('click', () => {
       document.querySelectorAll('#guide-filters .chip').forEach((p) => p.classList.remove('active'));
@@ -780,7 +864,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-export').addEventListener('click', async () => {
     const tumblerLogs = await dbGetAll('tumblerLogs');
     const scannerQueue = await dbGetAll('scannerQueue');
-    const backup = { exportedAt: new Date().toISOString(), tumblerLogs, scannerQueue };
+    const iceNotes = JSON.parse(localStorage.getItem(ICE_NOTES_KEY) || '[]');
+    const backup = { exportedAt: new Date().toISOString(), tumblerLogs, scannerQueue, iceNotes };
     const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -802,9 +887,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (Array.isArray(data.scannerQueue)) {
           for (const item of data.scannerQueue) await dbPut('scannerQueue', item);
         }
+        if (Array.isArray(data.iceNotes)) {
+          localStorage.setItem(ICE_NOTES_KEY, JSON.stringify(data.iceNotes));
+        }
         await migrateAndSeedTumblers();
         await renderTumblersAndTimeline();
         await renderScannerQueue();
+        renderIceNotes();
         alert('Backup restored!');
       } catch (err) {
         alert('Invalid backup file.');
