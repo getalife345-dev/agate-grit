@@ -852,7 +852,7 @@ textarea.pro-input {
   border: 1px solid var(--border-strong);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
 }
 
