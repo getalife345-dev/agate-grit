@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#090b10">
+  <meta name="theme-color" content="#0d1411">
   <meta name="description" content="Agate & Grit — Workshop Tumbler Tracker & Great Lakes Field Guide">
   <title>Agate &amp; Grit</title>
   <link rel="manifest" href="manifest.json">
@@ -271,6 +271,90 @@
       <div id="scanner-queue-list" class="barrel-grid"></div>
     </section>
 
+    <!-- VIEW 5: GREAT LAKES WEEKLY ICE CONDITIONS -->
+    <section id="view-ice" class="view">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">LAKE SUPERIOR &amp; LAKE MICHIGAN</span>
+          <h2>Weekly Ice Watch</h2>
+        </div>
+        <button id="btn-refresh-ice" class="btn-accent-compact" type="button">
+          <span>Refresh Map</span>
+        </button>
+      </div>
+
+      <!-- AUTO-UPDATING WEEKLY SATELLITE MAP -->
+      <div class="surface-card ice-card">
+        <div class="tumbler-header">
+          <span class="tumbler-name">NOAA Ice &amp; Water Temp Map</span>
+          <span class="ice-badge">WEEKLY AUTO</span>
+        </div>
+        <div class="ice-status-row">
+          <span>Last checked: <strong id="ice-last-checked">—</strong></span>
+          <span>Next auto-check: <strong id="ice-next-check">—</strong></span>
+        </div>
+        <img id="ice-map-img" class="ice-map-img" alt="NOAA Great Lakes Ice Cover and Water Temperature Map">
+        <div id="ice-map-fallback" class="helper-text hidden">
+          Live satellite map needs internet to refresh (or NOAA is updating the map right now). Tap one of the official chart buttons below to view it directly.
+        </div>
+        <p class="helper-text" style="margin-top: 8px;">
+          White and light-gray areas along the shore show ice cover. Colors show surface water temperature.
+        </p>
+      </div>
+
+      <!-- LAKE SUPERIOR & LAKE MICHIGAN SNAPSHOT -->
+      <div class="barrel-grid" style="margin-top: 14px;">
+        <div class="card">
+          <div class="tumbler-header">
+            <span class="tumbler-name">Lake Superior</span>
+            <span class="ice-badge">WINTER 2026–27</span>
+          </div>
+          <div class="stage-banner">Early-Season Baseline: 0% Ice (Open Water)</div>
+          <p><strong>Season Outlook:</strong> Forecasters expect below-normal ice cover this winter after warm late-November water temperatures and El Niño.</p>
+          <p style="margin-top: 6px;"><strong>Rockhounding Tip:</strong> Open water and winter gales keep beaches shifting—always watch for sudden shore shelf ice and big waves.</p>
+        </div>
+
+        <div class="card">
+          <div class="tumbler-header">
+            <span class="tumbler-name">Lake Michigan</span>
+            <span class="ice-badge">WINTER 2026–27</span>
+          </div>
+          <div class="stage-banner">Early-Season Baseline: 0% Ice (Open Water)</div>
+          <p><strong>Season Outlook:</strong> Deep water is still cooling down. Below-normal total ice is expected, though sheltered bays and shoreline shelf ice can still build fast during cold snaps.</p>
+          <p style="margin-top: 6px;"><strong>Rockhounding Tip:</strong> Stay off shoreline ice shelves—they look solid but hollow out underneath from waves.</p>
+        </div>
+      </div>
+
+      <!-- OFFICIAL 1-TAP LIVE CHARTS -->
+      <div class="surface-card" style="margin-top: 14px;">
+        <span class="field-label">Official Live Ice Charts (Opens in Browser)</span>
+        <div class="ice-link-grid">
+          <a class="ice-link-btn" href="https://usicecenter.gov/Products/GreatLakesCharts" target="_blank" rel="noopener">
+            <strong>Great Lakes West Ice Chart</strong>
+            <span>USNIC — Lake Superior &amp; Lake Michigan</span>
+          </a>
+          <a class="ice-link-btn" href="https://www.glerl.noaa.gov/data/ice/" target="_blank" rel="noopener">
+            <strong>NOAA GLERL Ice Tracker</strong>
+            <span>Daily lake-by-lake ice percentages</span>
+          </a>
+          <a class="ice-link-btn" href="https://www.weather.gov/cle/GreatLakesIce_text" target="_blank" rel="noopener">
+            <strong>NWS Ice Text Outlook</strong>
+            <span>Written forecast when ice builds</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- PERSONAL SHORELINE ICE NOTES -->
+      <div class="surface-card" style="margin-top: 14px;">
+        <span class="field-label">My Shoreline Ice Notes (Saved Offline)</span>
+        <div class="form-group">
+          <input type="text" id="ice-note-input" class="pro-input" placeholder="e.g., Shelf ice starting at Grand Haven, clear cobbles at Ludington...">
+        </div>
+        <button id="btn-save-ice-note" class="btn-secondary-large" type="button">Save Weekly Shoreline Note</button>
+        <div id="ice-notes-list" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MICHIGAN NORTHWOODS STAGE 4 COMPLETION MODAL -->
@@ -298,17 +382,14 @@
           </defs>
           <rect width="360" height="180" fill="url(#skyGrad)"/>
           <path d="M0,45 Q90,10 180,45 T360,35 L360,95 L0,95 Z" fill="url(#auroraGrad)"/>
-          <!-- Distant Pine Ridge -->
           <polygon points="25,55 5,130 45,130" fill="#0D261D"/>
           <polygon points="55,42 30,130 80,130" fill="#133528"/>
           <polygon points="88,60 65,130 110,130" fill="#0D261D"/>
           <polygon points="275,55 250,130 300,130" fill="#0D261D"/>
           <polygon points="308,40 282,130 334,130" fill="#133528"/>
           <polygon points="338,62 318,130 358,130" fill="#0D261D"/>
-          <!-- Great Lakes Water Horizon -->
           <rect x="0" y="128" width="360" height="52" fill="#0B1926"/>
           <line x1="0" y1="128" x2="360" y2="128" stroke="#E09F67" stroke-opacity="0.4" stroke-width="1"/>
-          <!-- Center Faceted Agate Emblem -->
           <circle cx="180" cy="96" r="46" fill="#FF6224" fill-opacity="0.15"/>
           <polygon points="180,46 218,74 204,122 156,122 142,74" fill="url(#agateGrad)" stroke="#F5B73B" stroke-width="2"/>
           <polygon points="180,60 205,79 195,110 165,110 155,79" fill="none" stroke="#FFD8A8" stroke-opacity="0.6" stroke-width="1.5"/>
@@ -322,10 +403,10 @@
     </div>
   </div>
 
-  <!-- FLOATING FROSTED BOTTOM NAVIGATION DOCK -->
+  <!-- FLOATING FROSTED BOTTOM NAVIGATION DOCK (5 TABS) -->
   <nav class="bottom-dock">
     <button class="dock-btn active" data-target="view-tumblers" type="button">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="9" rx="1"></rect>
         <rect x="14" y="3" width="7" height="5" rx="1"></rect>
         <rect x="14" y="12" width="7" height="9" rx="1"></rect>
@@ -334,21 +415,21 @@
       <span>Barrels</span>
     </button>
     <button class="dock-btn" data-target="view-timeline" type="button">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
       </svg>
       <span>Timeline</span>
     </button>
     <button class="dock-btn" data-target="view-guide" type="button">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
         <polyline points="2 17 12 22 22 17"></polyline>
         <polyline points="2 12 12 17 22 12"></polyline>
       </svg>
-      <span>Field Guide</span>
+      <span>Guide</span>
     </button>
     <button class="dock-btn" data-target="view-scanner" type="button">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
         <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
         <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
@@ -356,6 +437,15 @@
         <circle cx="12" cy="12" r="3"></circle>
       </svg>
       <span>Scanner</span>
+    </button>
+    <button class="dock-btn" data-target="view-ice" type="button">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="2" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+      </svg>
+      <span>Ice</span>
     </button>
   </nav>
 
