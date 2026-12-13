@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agate-grit-v5';
+const CACHE_NAME = 'agate-grit-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
